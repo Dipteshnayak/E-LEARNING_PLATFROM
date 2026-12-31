@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+      <div class="sidebar">
+        <div class="text-center px-3 pb-3 border-bottom mb-2">
+          <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-2"
+               style="width:64px;height:64px;font-size:1.8rem;font-weight:800;">
+            {{ user.username|first|upper }}
+          </div>
+          <div class="fw-700">{{ user.get_full_name|default:user.username }}</div>
+          <span class="badge bg-danger">Administrator</span>
+        </div>
+        <nav class="nav flex-column">
+          <a class="nav-link active" href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Django Admin</a>
+          <a class="nav-link" href="{% url 'courses:list' %}"><i class="bi bi-collection-play"></i> All Courses</a>
+          <a class="nav-link" href="{% url 'accounts:change_password' %}"><i class="bi bi-shield-lock"></i> Change Password</a>
+        </nav>
+      </div>
+    </div>
+    <!-- Main -->
+    <div class="col-lg-9">
+      <h2 class="fw-800 mb-1">Admin Dashboard 🛡️</h2>
+      <p class="text-muted mb-4">Platform overview and management.</p>
+
+      <!-- Stats Row 1 -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card stat-card">
+            <div class="stat-icon"><i class="bi bi-people-fill text-primary"></i></div>
+            <div class="stat-number">{{ total_users }}</div>
+            <div class="text-muted small">Total Users</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card">
+            <div class="stat-icon"><i class="bi bi-mortarboard-fill text-success"></i></div>
+            <div class="stat-number">{{ total_students }}</div>
+            <div class="text-muted small">Students</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card">
+            <div class="stat-icon"><i class="bi bi-person-workspace text-warning"></i></div>
+            <div class="stat-number">{{ total_instructors }}</div>
+            <div class="text-muted small">Instructors</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card">
+            <div class="stat-icon"><i class="bi bi-collection-play-fill text-danger"></i></div>
+            <div class="stat-number">{{ total_courses }}</div>
+            <div class="text-muted small">Total Courses</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row 2 -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-6">
+          <div class="card p-3 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-clock-history text-warning" style="font-size:2rem;"></i>
+            <div>
+              <div class="stat-number" style="font-size:1.8rem;">{{ pending_courses }}</div>
+              <div class="text-muted small">Pending Approval</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-6">
+          <div class="card p-3 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-graph-up-arrow text-success" style="font-size:2rem;"></i>
+            <div>
+              <div class="stat-number" style="font-size:1.8rem;">{{ total_enrollments }}</div>
+              <div class="text-muted small">Total Enrollments</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Recent Users -->
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="fw-700 mb-3"><i class="bi bi-people me-2"></i>Recent Users</h6>
+              <ul class="list-group list-group-flush">
+                {% for u in recent_users %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <div class="fw-600 small">{{ u.get_full_name|default:u.username }}</div>
+                    <div class="text-muted" style="font-size:.75rem;">{{ u.email }}</div>
+                  </div>
+                  <span class="badge bg-{% if u.role == 'student' %}primary{% elif u.role == 'instructor' %}warning text-dark{% else %}danger{% endif %}">
+                    {{ u.get_role_display }}
+                  </span>
+                </li>
+                {% empty %}
+                  <li class="list-group-item text-muted px-0">No users yet.</li>
+                {% endfor %}
+              </ul>
+              <a href="/admin/accounts/user/" class="btn btn-sm btn-outline-primary rounded-pill mt-3">Manage Users</a>
+            </div>
+          </div>
+        </div>
+        <!-- Recent Courses -->
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="fw-700 mb-3"><i class="bi bi-collection-play me-2"></i>Recent Courses</h6>
+              <ul class="list-group list-group-flush">
+                {% for c in recent_courses %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <div class="fw-600 small">{{ c.title|truncatechars:30 }}</div>
+                    <div class="text-muted" style="font-size:.75rem;">{{ c.instructor.username }}</div>
+                  </div>
+                  <span class="badge bg-{% if c.status == 'published' %}success{% elif c.status == 'pending' %}warning text-dark{% else %}secondary{% endif %}">
+                    {{ c.get_status_display }}
+                  </span>
+                </li>
+                {% empty %}
+                  <li class="list-group-item text-muted px-0">No courses yet.</li>
+                {% endfor %}
+              </ul>
+              <a href="/admin/courses/course/" class="btn btn-sm btn-outline-primary rounded-pill mt-3">Manage Courses</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

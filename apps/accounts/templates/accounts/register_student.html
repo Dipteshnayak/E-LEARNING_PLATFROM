@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Student Registration — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="auth-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-mortarboard-fill text-primary" style="font-size:2.5rem;"></i>
+                    <h3 class="fw-800 mt-2">Student Registration</h3>
+                    <p class="text-muted">Start your learning journey today</p>
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-500">{{ field.label }}</label>
+                        <input type="{{ field.field.widget.input_type }}"
+                               name="{{ field.html_name }}"
+                               class="form-control {% if field.errors %}is-invalid{% endif %}"
+                               placeholder="{{ field.field.widget.attrs.placeholder|default:'' }}"
+                               value="{{ field.value|default:'' }}">
+                        {% for err in field.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-700">
+                        <i class="bi bi-person-check me-2"></i>Create Student Account
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    Already registered? <a href="{% url 'accounts:login' %}">Log in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

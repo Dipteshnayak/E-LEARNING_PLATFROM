@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Environment secrets
+.env
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+
+# Media uploads
+media/
+
+# Static collected files
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Migrations (keep migrations in VCS but optionally ignore)
+# apps/*/migrations/
+
+# Coverage
+.coverage
+htmlcov/
+
+
+# Firebase service account key (contains private key — NEVER commit)
+*serviceaccount*.json
+*firebase*adminsdk*.json
+
+
+# Large local video files (exceed GitHub 100 MB limit)
+*.mp4
+

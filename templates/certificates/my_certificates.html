@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}My Certificates — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="fw-800 mb-0"><i class="bi bi-award me-2 text-warning"></i>My Certificates</h2>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-primary rounded-pill px-4">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  {% if certificates %}
+    <div class="row g-4">
+      {% for cert in certificates %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius:16px; overflow:hidden;">
+          <!-- Gold top stripe -->
+          <div style="height:5px; background:linear-gradient(90deg, #d4a843, #fbbf24, #d4a843);"></div>
+          <div class="card-body p-4 text-center">
+            <div style="font-size:3rem; margin-bottom:8px;">🎓</div>
+            <h6 class="fw-800 mb-1">{{ cert.course.title }}</h6>
+            <p class="text-muted small mb-2">
+              <i class="bi bi-person me-1"></i>{{ cert.course.instructor.get_full_name|default:cert.course.instructor.username }}
+            </p>
+            <div class="mb-3">
+              <span class="badge bg-success px-3 py-2" style="font-size:.8rem;">
+                <i class="bi bi-star-fill me-1"></i>Score: {{ cert.score_percentage }}%
+              </span>
+            </div>
+            <p class="text-muted small mb-3">
+              <i class="bi bi-calendar-check me-1"></i>Issued: {{ cert.issued_at|date:"M d, Y" }}
+            </p>
+            <div class="text-muted small mb-3">
+              ID: <code>{{ cert.certificate_id }}</code>
+            </div>
+            <a href="{% url 'certificate_view' cert.certificate_id %}" 
+               class="btn btn-primary rounded-pill px-4" target="_blank">
+              <i class="bi bi-eye me-1"></i>View Certificate
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card text-center py-5 border-0 shadow-sm" style="border-radius:16px;">
+      <div style="font-size:4rem; opacity:.3;">🎓</div>
+      <h5 class="fw-700 mt-3">No certificates yet</h5>
+      <p class="text-muted">Complete a course quiz with at least 50% to earn your EduLearn certificate.</p>
+      <a href="{% url 'courses:list' %}" class="btn btn-primary rounded-pill px-4 mt-2">Browse Courses</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

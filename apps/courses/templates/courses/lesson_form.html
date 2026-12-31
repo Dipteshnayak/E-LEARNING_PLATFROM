@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="mb-3">
+        <a href="{% url 'courses:manage' course.slug %}" class="text-decoration-none text-muted">
+          <i class="bi bi-arrow-left me-1"></i>Back to {{ course.title }}
+        </a>
+      </div>
+      <div class="card">
+        <div class="card-body p-4">
+          <h4 class="fw-800 mb-1"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>{{ title }}</h4>
+          <p class="text-muted mb-4">Module: <strong>{{ module.title }}</strong></p>
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-500">Lesson Title *</label>
+              {{ form.title }}
+              {% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-500">Lesson Type</label>
+                {{ form.lesson_type }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-500">Duration (minutes)</label>
+                {{ form.duration_minutes }}
+              </div>
+            </div>
+            <div class="mb-3" id="videoUrlField">
+              <label class="form-label fw-500">Video URL <span class="text-muted">(YouTube embed, Vimeo, etc.)</span></label>
+              {{ form.video_url }}
+            </div>
+            <div class="mb-3" id="videoFileField">
+              <label class="form-label fw-500">Upload Video File <span class="text-muted">(optional)</span></label>
+              <input type="file" name="video_file" class="form-control" accept="video/*">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-500">Lesson Content / Notes</label>
+              {{ form.content }}
+            </div>
+            <div class="mb-4 form-check">
+              {{ form.is_free_preview }}
+              <label class="form-check-label fw-500">Make this a free preview (visible without enrollment)</label>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary rounded-pill px-5 fw-700">
+                <i class="bi bi-check2 me-1"></i>Save Lesson
+              </button>
+              <a href="{% url 'courses:manage' course.slug %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

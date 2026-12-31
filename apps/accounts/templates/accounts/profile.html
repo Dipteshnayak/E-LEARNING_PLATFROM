@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="sidebar">
+        <div class="text-center px-3 pb-3 border-bottom mb-2">
+          <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2"
+               style="width:64px;height:64px;font-size:1.8rem;font-weight:800;">
+            {{ user.first_name|first|default:user.username|first|upper }}
+          </div>
+          <div class="fw-700">{{ user.get_full_name|default:user.username }}</div>
+          <span class="badge bg-primary">{{ user.get_role_display }}</span>
+        </div>
+        <nav class="nav flex-column">
+          <a class="nav-link" href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a class="nav-link active" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i> My Profile</a>
+          <a class="nav-link" href="{% url 'accounts:change_password' %}"><i class="bi bi-shield-lock"></i> Change Password</a>
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-body p-4">
+          <h4 class="fw-800 mb-4"><i class="bi bi-person-circle me-2"></i>Edit Profile</h4>
+          {% if form %}
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in form %}
+              <div class="col-md-{% if field.name == 'bio' or field.name == 'expertise' %}12{% else %}6{% endif %}">
+                <label class="form-label fw-500">{{ field.label }}</label>
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="{{ field.html_name }}"
+                           {% if field.value %}checked{% endif %}>
+                  </div>
+                {% elif field.name == 'avatar' %}
+                  <input type="file" name="{{ field.html_name }}" class="form-control {% if field.errors %}is-invalid{% endif %}" accept="image/*">
+                {% elif field.name == 'bio' or field.name == 'expertise' %}
+                  <textarea name="{{ field.html_name }}" class="form-control {% if field.errors %}is-invalid{% endif %}" rows="3">{{ field.value|default:'' }}</textarea>
+                {% else %}
+                  <input type="{{ field.field.widget.input_type|default:'text' }}"
+                         name="{{ field.html_name }}"
+                         class="form-control {% if field.errors %}is-invalid{% endif %}"
+                         value="{{ field.value|default:'' }}">
+                {% endif %}
+                {% for err in field.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+            <div class="mt-4">
+              <button type="submit" class="btn btn-primary rounded-pill px-5">
+                <i class="bi bi-check2 me-2"></i>Save Changes
+              </button>
+            </div>
+          </form>
+          {% else %}
+            <p class="text-muted">Admin profiles are managed in the <a href="/admin/">Django Admin</a>.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

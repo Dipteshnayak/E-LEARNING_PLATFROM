@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body p-4">
+          <h3 class="fw-800 mb-4">
+            <i class="bi bi-collection-play me-2 text-primary"></i>{{ title }}
+          </h3>
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- Basic Info -->
+            <h6 class="fw-700 text-muted text-uppercase mb-3" style="font-size:.75rem;letter-spacing:1px;">Basic Information</h6>
+            <div class="mb-3">
+              <label class="form-label fw-500">Course Title *</label>
+              {{ form.title }}
+              {% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-500">Category</label>
+                {{ form.category }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-500">Level</label>
+                {{ form.level }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-500">Language</label>
+                {{ form.language }}
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-500">Short Description</label>
+              {{ form.short_description }}
+              <div class="form-text">Shown on course cards. Keep it under 150 chars.</div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-500">Full Description *</label>
+              {{ form.description }}
+            </div>
+
+            <hr>
+            <h6 class="fw-700 text-muted text-uppercase mb-3" style="font-size:.75rem;letter-spacing:1px;">Learning Details</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-500">Requirements <span class="text-muted">(one per line)</span></label>
+                {{ form.requirements }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-500">What Students Will Learn <span class="text-muted">(one per line)</span></label>
+                {{ form.what_you_learn }}
+              </div>
+            </div>
+
+            <hr>
+            <h6 class="fw-700 text-muted text-uppercase mb-3" style="font-size:.75rem;letter-spacing:1px;">Course Thumbnail</h6>
+            <div class="mb-4">
+              {% if form.instance.thumbnail %}
+                <img src="{{ form.instance.thumbnail.url }}" class="rounded-3 mb-2" style="max-height:120px;">
+              {% endif %}
+              <input type="file" name="thumbnail" class="form-control" accept="image/*">
+              <div class="form-text">Recommended: 1280×720 JPG or PNG.</div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-primary rounded-pill px-5 fw-700">
+                <i class="bi bi-check2 me-2"></i>{{ action }} Course
+              </button>
+              <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Result — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Result Card -->
+      <div class="card mb-4 text-center">
+        <div class="card-body p-5">
+          {% if attempt.passed %}
+            <div style="font-size:4rem;">🎉</div>
+            <h2 class="fw-800 text-success mt-2">Congratulations! You Passed!</h2>
+          {% else %}
+            <div style="font-size:4rem;">😔</div>
+            <h2 class="fw-800 text-danger mt-2">Not Quite There Yet</h2>
+          {% endif %}
+
+          <div class="row g-3 justify-content-center mt-3 mb-4">
+            <div class="col-auto">
+              <div class="card px-4 py-3 text-center">
+                <div class="fw-800" style="font-size:2rem;color:var(--primary);">
+                  {{ attempt.score }}/{{ attempt.total_marks }}
+                </div>
+                <div class="text-muted small">Score</div>
+              </div>
+            </div>
+            <div class="col-auto">
+              <div class="card px-4 py-3 text-center">
+                <div class="fw-800" style="font-size:2rem;color:var(--primary);">
+                  {{ attempt.score_percentage }}%
+                </div>
+                <div class="text-muted small">Percentage</div>
+              </div>
+            </div>
+            <div class="col-auto">
+              <div class="card px-4 py-3 text-center">
+                <div class="fw-800" style="font-size:2rem;color:var(--primary);">
+                  {{ attempt.quiz.pass_percentage }}%
+                </div>
+                <div class="text-muted small">Pass Mark</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center gap-3 flex-wrap">
+            {% if certificate %}
+            <a href="{% url 'certificate_view' certificate.certificate_id %}" class="btn btn-warning rounded-pill px-4" target="_blank">
+              <i class="bi bi-award me-1"></i>🎓 View Your EduLearn Certificate
+            </a>
+            {% endif %}
+            <a href="{% url 'quizzes:detail' attempt.quiz.id %}" class="btn btn-outline-primary rounded-pill px-4">
+              <i class="bi bi-arrow-repeat me-1"></i>Try Again
+            </a>
+            <a href="{% url 'courses:learn' attempt.quiz.course.slug %}" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-play-fill me-1"></i>Continue Learning
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Answer Review -->
+      <h4 class="fw-800 mb-4">Answer Review</h4>
+      {% for answer in answers %}
+      <div class="card mb-3 border-{% if answer.is_correct %}success{% else %}danger{% endif %}" style="border-width:2px !important;">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-700">Q{{ forloop.counter }}. {{ answer.question.text }}</span>
+            {% if answer.is_correct %}
+              <span class="badge bg-success">+{{ answer.marks_awarded }} marks</span>
+            {% else %}
+              <span class="badge bg-danger">0 marks</span>
+            {% endif %}
+          </div>
+
+          <ul class="list-unstyled mb-2">
+            {% for option in answer.question.options.all %}
+            <li class="d-flex align-items-center gap-2 mb-1" style="font-size:.9rem;">
+              {% if option.is_correct %}
+                <i class="bi bi-check-circle-fill text-success"></i>
+              {% elif option in answer.selected_options.all %}
+                <i class="bi bi-x-circle-fill text-danger"></i>
+              {% else %}
+                <i class="bi bi-circle text-muted"></i>
+              {% endif %}
+              <span class="{% if option.is_correct %}text-success fw-600{% elif option in answer.selected_options.all %}text-danger{% endif %}">
+                {{ option.text }}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+
+          {% if answer.question.explanation %}
+          <div class="alert alert-info py-2 px-3 mt-2 small mb-0">
+            <i class="bi bi-lightbulb me-1"></i><strong>Explanation:</strong> {{ answer.question.explanation }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

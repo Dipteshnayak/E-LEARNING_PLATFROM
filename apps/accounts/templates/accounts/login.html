@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — EduLearn{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="auth-card mx-auto" style="max-width: 460px;">
+    <div class="card shadow-lg border-0" style="border-radius: 20px;">
+      <div class="card-body p-4 p-md-5">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3"
+               style="width: 70px; height: 70px;">
+            <i class="bi bi-mortarboard-fill text-primary" style="font-size: 2.2rem;"></i>
+          </div>
+          <h3 class="fw-800 mb-1">Welcome Back</h3>
+          <p class="text-muted small">Log in to continue learning on EduLearn</p>
+        </div>
+
+        <!-- Django messages -->
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show small" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+
+        <!-- ── Standard Email / Username & Password Form ── -->
+        <form method="post" action="{% url 'accounts:login' %}" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url|default:'' }}">
+
+          <div class="mb-3">
+            <label class="form-label fw-600 small">Email or Username</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control border-start-0 ps-0 {% if form.username.errors %}is-invalid{% endif %}"
+                     placeholder="Enter your email or username"
+                     value="{{ form.username.value|default:'' }}" autofocus required>
+            </div>
+            {% for err in form.username.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-600 small mb-0">Password</label>
+              <a href="{% url 'accounts:change_password' %}" class="small text-decoration-none text-muted">Forgot password?</a>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control border-start-0 ps-0 {% if form.password.errors %}is-invalid{% endif %}"
+                     placeholder="Enter your password" required>
+            </div>
+            {% for err in form.password.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger small p-2 mb-3">
+              {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-700 shadow-sm">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="d-flex align-items-center my-4">
+          <hr class="flex-grow-1 my-0 text-muted">
+          <span class="px-3 text-muted small fw-600">OR</span>
+          <hr class="flex-grow-1 my-0 text-muted">
+        </div>
+
+        <!-- ── Google Sign-In with Role Option ── -->
+        <div class="mb-3 text-center">
+          <div class="d-flex gap-3 justify-content-center mb-2">
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="googleRoleChoice"
+                     id="roleStudent" value="student" checked>
+              <label class="form-check-label small fw-600" for="roleStudent">
+                <i class="bi bi-mortarboard me-1"></i>Student
+              </label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="googleRoleChoice"
+                     id="roleInstructor" value="instructor">
+              <label class="form-check-label small fw-600" for="roleInstructor">
+                <i class="bi bi-person-workspace me-1"></i>Instructor
+              </label>
+            </div>
+          </div>
+          <small class="text-muted" style="font-size: 0.75rem;">(Role applied if signing in for the first time)</small>
+        </div>
+
+        <button id="googleSignInBtn" type="button"
+                class="btn w-100 rounded-pill py-2 fw-600 d-flex align-items-center justify-content-center gap-2"
+                style="background:#fff; border:1.5px solid #dadce0; color:#3c4043; font-size:0.95rem;">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+               alt="Google" width="20" height="20">
+          Continue with Google
+        </button>
+
+        <!-- Google spinner -->
+        <div id="authSpinner" class="text-center mt-3 d-none">
+          <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+          <span class="text-muted small ms-2">Connecting with Google…</span>
+        </div>
+
+        <!-- Google error box -->
+        <div id="authError" class="alert alert-danger mt-3 d-none small" role="alert"></div>
+
+        <hr class="my-4">
+
+        <!-- Registration link -->
+        <div class="text-center small text-muted">
+          Don't have an account yet?<br>
+          <a href="{% url 'accounts:register_student' %}" class="fw-600 text-decoration-none">Sign Up as Student</a>
+          <span class="mx-2">·</span>
+          <a href="{% url 'accounts:register_instructor' %}" class="fw-600 text-decoration-none">Sign Up as Instructor</a>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+  </div><!-- /auth-card -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup }
+    from "https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyBEgI3l_WpKZfLsQV6JcFY-yPZCY6uq_rI",
+    authDomain:        "e-learning-3e4aa.firebaseapp.com",
+    projectId:         "e-learning-3e4aa",
+    storageBucket:     "e-learning-3e4aa.firebasestorage.app",
+    messagingSenderId: "632197895897",
+    appId:             "1:632197895897:web:e8ba5210e71f0598ea10c8",
+    measurementId:     "G-CYPLSK0HY8"
+  };
+
+  const app      = initializeApp(firebaseConfig);
+  const auth     = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email');
+  provider.addScope('profile');
+
+  const nextUrl = new URLSearchParams(window.location.search).get('next') || '{{ next_url|default:"/dashboard/" }}';
+
+  const gBtn    = document.getElementById('googleSignInBtn');
+  const spinner = document.getElementById('authSpinner');
+  const errBox  = document.getElementById('authError');
+
+  function showGoogleError(msg) {
+    errBox.textContent = msg;
+    errBox.className = 'alert alert-danger mt-3 small';
+    gBtn.disabled = false;
+    spinner.classList.add('d-none');
+  }
+
+  gBtn.addEventListener('click', async () => {
+    gBtn.disabled = true;
+    spinner.classList.remove('d-none');
+    errBox.className = 'alert alert-danger mt-3 d-none small';
+
+    const role = document.querySelector('input[name="googleRoleChoice"]:checked').value;
+
+    try {
+      const result  = await signInWithPopup(auth, provider);
+      const idToken = await result.user.getIdToken(true);
+
+      const resp = await fetch('/accounts/firebase-auth/', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body:    JSON.stringify({ idToken, role, next: nextUrl })
+      });
+
+      const data = await resp.json();
+      if (data.success) {
+        window.location.href = data.redirect || nextUrl || '/dashboard/';
+      } else {
+        showGoogleError('Authentication failed: ' + (data.error || 'Unknown error'));
+      }
+    } catch (err) {
+      console.error('Google Sign-In Error:', err);
+      if (err.code === 'auth/popup-closed-by-user') {
+        showGoogleError('Google sign-in popup was closed. Please try again.');
+      } else if (err.code === 'auth/popup-blocked') {
+        showGoogleError('Popup was blocked by your browser. Please allow popups for localhost.');
+      } else if (err.code === 'auth/network-request-failed') {
+        showGoogleError('Network error. Please check your internet connection.');
+      } else {
+        showGoogleError(err.message || 'Google sign-in failed.');
+      }
+    }
+  });
+</script>
+{% endblock %}

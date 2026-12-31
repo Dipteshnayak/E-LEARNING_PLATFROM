@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Grade Submission — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body p-4">
+          <h4 class="fw-800 mb-4">Grade Submission</h4>
+          <p><strong>Student:</strong> {{ submission.student.get_full_name|default:submission.student.username }}</p>
+          <p><strong>Assignment:</strong> {{ submission.assignment.title }}</p>
+          <p><strong>Max Marks:</strong> {{ submission.assignment.max_marks }}</p>
+          {% if submission.text_response %}
+            <div class="card bg-light p-3 mb-3 small">{{ submission.text_response }}</div>
+          {% endif %}
+          <a href="{{ submission.file.url }}" download class="btn btn-outline-primary rounded-pill btn-sm mb-4">
+            <i class="bi bi-download me-1"></i>Download Submission
+          </a>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-500">Marks Awarded *</label>
+              <input type="number" name="marks_obtained" class="form-control"
+                     min="0" max="{{ submission.assignment.max_marks }}"
+                     value="{{ submission.marks_obtained|default:'' }}">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-500">Feedback</label>
+              <textarea name="instructor_feedback" class="form-control" rows="4"
+                        placeholder="Feedback for the student...">{{ submission.instructor_feedback }}</textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success rounded-pill px-5 fw-700">
+                <i class="bi bi-check2 me-1"></i>Save Grade
+              </button>
+              <a href="{% url 'assignments:detail' submission.assignment.id %}" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

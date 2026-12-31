@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — EduLearn{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="auth-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-plus-fill text-primary" style="font-size:2.5rem;"></i>
+                    <h3 class="fw-800 mt-2">Create Your Account</h3>
+                    <p class="text-muted">Choose how you want to join EduLearn</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{% url 'accounts:register_student' %}"
+                           class="card text-center p-4 text-decoration-none d-block">
+                            <i class="bi bi-mortarboard-fill text-primary" style="font-size:2.5rem;"></i>
+                            <div class="fw-700 mt-2">Student</div>
+                            <small class="text-muted">Learn from courses</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'accounts:register_instructor' %}"
+                           class="card text-center p-4 text-decoration-none d-block">
+                            <i class="bi bi-person-workspace text-warning" style="font-size:2.5rem;"></i>
+                            <div class="fw-700 mt-2">Instructor</div>
+                            <small class="text-muted">Teach &amp; earn</small>
+                        </a>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

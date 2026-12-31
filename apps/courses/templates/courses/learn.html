@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}{{ current_lesson.title|default:'Learning' }} — {{ course.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background: #0f172a; }
+  .learn-sidebar {
+    background: #1e293b; min-height: calc(100vh - 70px);
+    width: 320px; flex-shrink: 0; overflow-y: auto;
+    position: sticky; top: 70px; height: calc(100vh - 70px);
+  }
+  .learn-main { flex: 1; min-width: 0; background: #0f172a; }
+  .lesson-item { padding: 10px 16px; cursor: pointer; transition: background .15s;
+                 border-left: 3px solid transparent; }
+  .lesson-item:hover { background: rgba(255,255,255,.05); }
+  .lesson-item.active { background: rgba(79,70,229,.2); border-left-color: #4f46e5; }
+  .lesson-item.completed .lesson-title { color: #94a3b8; }
+  .module-header { background: rgba(255,255,255,.04); padding: 10px 16px;
+                   font-size:.75rem; font-weight:700; color:#94a3b8;
+                   text-transform:uppercase; letter-spacing:.8px; }
+  .lesson-title { font-size:.875rem; color:#e2e8f0; line-height:1.4; }
+  .learn-content { padding: 32px; color: #e2e8f0; }
+  .video-wrapper { position:relative; padding-bottom:56.25%; height:0; overflow:hidden;
+                   border-radius:16px; background:#000; margin-bottom:24px; }
+  .video-wrapper iframe, .video-wrapper video {
+    position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+  .progress-bar-top { height:4px; background:linear-gradient(90deg,#4f46e5,#06b6d4);
+                       border-radius:0; transition: width .4s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height: calc(100vh - 70px);">
+
+  <!-- ── Sidebar ── -->
+  <div class="learn-sidebar d-none d-lg-block">
+    <!-- Course info -->
+    <div class="p-3 border-bottom border-secondary">
+      <div class="text-white fw-700 small">{{ course.title }}</div>
+      <div class="d-flex align-items-center gap-2 mt-2">
+        <div class="progress flex-grow-1" style="height:6px;">
+          <div class="progress-bar" style="width:{{ completion_pct }}%;"></div>
+        </div>
+        <small class="text-muted">{{ completion_pct }}%</small>
+      </div>
+    </div>
+
+    <!-- Curriculum -->
+    <div>
+      {% for module in modules %}
+        <div class="module-header">Module {{ module.order }}: {{ module.title }}</div>
+        {% for lesson in module.lessons.all %}
+          <a href="?lesson={{ lesson.id }}" class="d-block text-decoration-none
+              lesson-item {% if current_lesson and current_lesson.id == lesson.id %}active{% endif %}
+              {% if lesson.id in completed_ids %}completed{% endif %}">
+            <div class="d-flex align-items-start gap-2">
+              {% if lesson.id in completed_ids %}
+                <i class="bi bi-check-circle-fill text-success mt-1" style="font-size:.85rem;flex-shrink:0;"></i>
+              {% elif current_lesson and current_lesson.id == lesson.id %}
+                <i class="bi bi-play-circle-fill text-primary mt-1" style="font-size:.85rem;flex-shrink:0;"></i>
+              {% else %}
+                <i class="bi bi-circle text-secondary mt-1" style="font-size:.85rem;flex-shrink:0;"></i>
+              {% endif %}
+              <div>
+                <div class="lesson-title">{{ lesson.title }}</div>
+                {% if lesson.duration_minutes %}
+                  <div class="text-muted" style="font-size:.72rem;">{{ lesson.duration_minutes }} min</div>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ── Main Content ── -->
+  <div class="learn-main">
+    {% if current_lesson %}
+
+    <!-- Progress bar across top -->
+    <div class="progress-bar-top" style="width:{{ completion_pct }}%;"></div>
+
+    <div class="learn-content">
+      <!-- Lesson title + nav -->
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+          <div class="text-muted small mb-1">{{ current_lesson.module.title }}</div>
+          <h2 class="fw-800 text-white mb-0">{{ current_lesson.title }}</h2>
+        </div>
+        <div class="d-flex gap-2">
+          {% if is_enrolled %}
+          <button onclick="markComplete({{ current_lesson.id }})" id="completeBtn"
+                  class="btn btn-success rounded-pill btn-sm {% if current_lesson.id in completed_ids %}disabled{% endif %}">
+            <i class="bi bi-check2 me-1"></i>
+            {% if current_lesson.id in completed_ids %}Completed{% else %}Mark Complete{% endif %}
+          </button>
+          {% elif user.is_authenticated %}
+          <form method="post" action="{% url 'courses:enroll' course.slug %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary rounded-pill btn-sm fw-600">
+              <i class="bi bi-mortarboard me-1"></i>Enroll to Save Progress
+            </button>
+          </form>
+          {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.get_full_path }}" class="btn btn-primary rounded-pill btn-sm fw-600">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login to Enroll
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if not is_enrolled %}
+      <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4" style="border-radius:12px;">
+        <div>
+          <i class="bi bi-unlock-fill me-2"></i>
+          <strong>Free Preview:</strong> You are watching a free preview of this course!
+        </div>
+        <div>
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'courses:enroll' course.slug %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill fw-700 px-3">
+              <i class="bi bi-mortarboard me-1"></i>Enroll Now — Free
+            </button>
+          </form>
+          {% elif not user.is_authenticated %}
+          <a href="{% url 'accounts:login' %}?next={{ request.get_full_path }}" class="btn btn-primary btn-sm rounded-pill fw-700 px-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login to Enroll
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Video player -->
+      {% if current_lesson.video_file %}
+      <div class="mb-4">
+        <video controls
+               style="width:100%; max-height:520px; border-radius:12px; background:#000;"
+               preload="metadata"
+               controlsList="nodownload">
+          <source src="{{ current_lesson.video_file.url }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+          <span class="text-muted small">
+            <i class="bi bi-camera-video me-1"></i>{{ current_lesson.title }}
+          </span>
+          {% if current_lesson.duration_minutes %}
+          <span class="text-muted small">
+            <i class="bi bi-clock me-1"></i>{{ current_lesson.duration_minutes }} min
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% elif current_lesson.video_url %}
+      <div class="video-wrapper mb-4">
+        {% if 'youtube' in current_lesson.video_url or 'youtu.be' in current_lesson.video_url %}
+          <iframe src="{{ current_lesson.video_url }}" allowfullscreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+          </iframe>
+        {% else %}
+          <iframe src="{{ current_lesson.video_url }}" allowfullscreen></iframe>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-secondary mb-4">
+        <i class="bi bi-camera-video-off me-2"></i>No video available for this lesson.
+      </div>
+      {% endif %}
+
+      <!-- Text Content -->
+      {% if current_lesson.content %}
+      <div class="card bg-dark border-secondary mb-4">
+        <div class="card-body text-light">
+          {{ current_lesson.content|linebreaks }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Resources -->
+      {% if current_lesson.resources.all %}
+      <div class="card bg-dark border-secondary mb-4">
+        <div class="card-body">
+          <h6 class="text-white fw-700 mb-3"><i class="bi bi-paperclip me-2"></i>Lesson Resources</h6>
+          {% for res in current_lesson.resources.all %}
+          <div class="d-flex align-items-center gap-3 py-2 border-bottom border-secondary">
+            <i class="bi {% if res.resource_type == 'video' %}bi-play-circle{% elif res.resource_type == 'document' %}bi-file-pdf{% elif res.resource_type == 'link' %}bi-link-45deg{% else %}bi-file{% endif %} text-primary" style="font-size:1.2rem;"></i>
+            <div class="flex-grow-1">
+              <div class="text-white small fw-600">{{ res.title }}</div>
+              {% if res.description %}<div class="text-muted" style="font-size:.75rem;">{{ res.description }}</div>{% endif %}
+            </div>
+            {% if res.is_downloadable and res.file %}
+              <a href="{{ res.file.url }}" download class="btn btn-sm btn-outline-light rounded-pill">
+                <i class="bi bi-download me-1"></i>Download
+              </a>
+            {% elif res.external_url %}
+              <a href="{{ res.external_url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open
+              </a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Prev / Next navigation -->
+      <div class="d-flex justify-content-between mt-4 flex-wrap gap-2">
+        <div>{% comment %}Prev btn added dynamically{% endcomment %}</div>
+        <div class="ms-auto">
+          {% with module=current_lesson.module %}
+            {% for lesson in module.lessons.all %}
+              {% if lesson.order == current_lesson.order|add:1 %}
+                <a href="?lesson={{ lesson.id }}" class="btn btn-primary rounded-pill px-4">
+                  Next Lesson <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              {% endif %}
+            {% endfor %}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+      <div class="learn-content text-center py-5">
+        <i class="bi bi-collection-play text-muted" style="font-size:4rem; opacity:.3;"></i>
+        <h4 class="text-white mt-4">No lessons yet</h4>
+        <p class="text-muted">The instructor hasn't added any lessons. Check back soon.</p>
+        <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-light rounded-pill mt-2">Back to Course</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markComplete(lessonId) {
+  fetch(`/courses/lesson/${lessonId}/complete/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': '{{ csrf_token }}',
+      'Content-Type': 'application/json',
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.completed) {
+      const btn = document.getElementById('completeBtn');
+      btn.classList.add('disabled');
+      btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Completed';
+      // Update progress bar
+      document.querySelectorAll('.progress-bar').forEach(b => {
+        b.style.width = data.course_progress + '%';
+      });
+    }
+  });
+}
+</script>
+{% endblock %}
+
